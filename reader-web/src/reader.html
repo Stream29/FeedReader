@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>FeedReader · 阅读</title>
+  <link rel="stylesheet" href="./reader.css">
+  <script src="./reader.js" defer></script>
+</head>
+<body>
+  <main class="article" aria-label="文章正文">
+    <p class="reader-empty">打开一篇文章开始阅读。</p>
+  </main>
+  <dialog class="diagram-dialog" aria-label="图表放大查看">
+    <header class="diagram-dialog-bar">
+      <strong>图表</strong>
+      <div class="diagram-zoom-controls" role="group" aria-label="缩放">
+        <button type="button" data-zoom="out" aria-label="缩小">−</button>
+        <button type="button" data-zoom="reset" aria-label="重置缩放">100%</button>
+        <button type="button" data-zoom="in" aria-label="放大">+</button>
+      </div>
+      <button type="button" class="diagram-dialog-close" autofocus>关闭</button>
+    </header>
+    <div class="diagram-dialog-viewport" tabindex="0" role="region" aria-label="图表预览">
+      <div class="diagram-dialog-stage">
+        <img class="diagram-dialog-image" alt="Mermaid 图表">
+      </div>
+    </div>
+  </dialog>
+  <div class="diagram-workbench" aria-hidden="true" inert></div>
+</body>
+</html>
