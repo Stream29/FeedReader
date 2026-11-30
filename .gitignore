@@ -1,0 +1,14 @@
+# Gradle, Kotlin and Node
+.gradle/
+build/
+.kotlin/
+kotlin-js-store/
+node_modules/
+/reader-web/dist/
+/reader-web/node_modules/
+/.embedding-test-*/
+
+# IDE and local configuration
+.idea/
+*.iml
+/local.properties
