@@ -1,0 +1,3 @@
+headers = feed_host.h
+headerFilter = feed_host.h
+package = io.github.stream29.feedreader.desktop.host.interop

@@ -1,0 +1,3 @@
+headers = feed_storage.h
+headerFilter = feed_storage.h
+package = io.github.stream29.feedreader.desktop.storage.interop

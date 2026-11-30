@@ -1,0 +1,3 @@
+headers = feed_chrome.h
+headerFilter = feed_chrome.h
+package = io.github.stream29.feedreader.desktop.cli.chrome
