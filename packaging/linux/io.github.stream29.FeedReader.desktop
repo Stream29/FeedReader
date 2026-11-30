@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=MyFeed Reader
+Name[zh_CN]=MyFeed 阅读器
+GenericName=Feed Reader
+Comment=Local Markdown & Technical Blog Reader for MyFeed
+Comment[zh_CN]=MyFeed 本地技术文稿阅读器
+Exec=/home/stream/.local/bin/feed app
+TryExec=/home/stream/.local/bin/feed
+Icon=io.github.stream29.FeedReader
+Terminal=false
+Categories=Office;Viewer;
+Keywords=MyFeed;FeedReader;Markdown;Blog;Reader;阅读器;
+StartupNotify=true
+StartupWMClass=chrome-127.0.0.1__launch-Default
