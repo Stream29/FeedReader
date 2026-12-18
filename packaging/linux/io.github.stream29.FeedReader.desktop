@@ -12,4 +12,4 @@ Terminal=false
 Categories=Office;Viewer;
 Keywords=MyFeed;FeedReader;Markdown;Blog;Reader;阅读器;
 StartupNotify=true
-StartupWMClass=chrome-127.0.0.1__launch-Default
+StartupWMClass=chrome-127.0.0.1__myfeed-reader-launch-Default

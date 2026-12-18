@@ -113,7 +113,7 @@ async function smoke() {
   const feed = start('./feed', ['web', '--no-open', '--feed-dir', fixture], bin, env);
   const launch = new URL(await until('feed launch URL on stdout', () => {
     running(feed);
-    return feed.stdout.match(/http:\/\/127\.0\.0\.1:\d+\/launch\?ticket=[0-9a-f]{64}\b/)?.[0];
+    return feed.stdout.match(/http:\/\/127\.0\.0\.1:\d+\/myfeed-reader-launch\?ticket=[0-9a-f]{64}\b/)?.[0];
   }));
   const unauthenticated = await fetch(launch.origin, { signal: AbortSignal.timeout(5_000) });
   assert.equal(unauthenticated.status, 401);

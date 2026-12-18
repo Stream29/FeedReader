@@ -87,7 +87,8 @@ class LoopbackFeedServer private constructor(
                 val port = server.engine.resolvedConnectors().single().port
                 check(port > 0) { "CIO did not resolve a loopback port" }
                 DirectoryChangeMonitor(scope, repository, pollInterval)
-                return LoopbackFeedServer(server, lifetime, port, "http://$loopback:$port/launch?ticket=${credentials.ticket}")
+                val launchUrl = "http://$loopback:$port$launchPath?ticket=${credentials.ticket}"
+                return LoopbackFeedServer(server, lifetime, port, launchUrl)
             } catch (failure: Throwable) {
                 withContext(NonCancellable) {
                     runCatching { server.stopSuspend(500, 2_000) }.exceptionOrNull()?.let(failure::addSuppressed)
@@ -100,6 +101,8 @@ class LoopbackFeedServer private constructor(
 }
 
 private const val loopback = "127.0.0.1"
+// Chrome Wayland also uses this path for its window identity; keep it in sync with the desktop entry.
+private const val launchPath = "/myfeed-reader-launch"
 private const val sessionCookie = "feed_session"
 
 private fun Application.configureFeedHost(
@@ -120,7 +123,7 @@ private fun Application.configureFeedHost(
         when {
             call.request.headers.getAll(HttpHeaders.Host)?.singleOrNull() != authority ->
                 call.respond(HttpStatusCode.Forbidden)
-            rawPath == "/launch" && call.request.httpMethod == HttpMethod.Get ->
+            rawPath == launchPath && call.request.httpMethod == HttpMethod.Get ->
                 call.exchangeTicket(credentials)
             !credentials.acceptsSession(call.request.cookies.rawCookies[sessionCookie]) ->
                 call.respond(HttpStatusCode.Unauthorized)

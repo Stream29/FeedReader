@@ -89,11 +89,16 @@ class LoopbackFeedServerIntegrationTest {
     @Test
     fun exchangesOneTicketExactlyOnceEvenForConcurrentRequests() = withHost {
         assertTrue(server.port in 1..65535)
-        val ticket = server.launchUrl.removePrefix("$origin/launch?ticket=")
+        val launchEndpoint = "$origin/myfeed-reader-launch"
+        val ticket = server.launchUrl.removePrefix("$launchEndpoint?ticket=")
         assertTrue(ticket.matches(Regex("[0-9a-f]{64}")))
         val wrongTicket = (if (ticket[0] == '0') '1' else '0') + ticket.drop(1)
-        assertEquals(HttpStatusCode.Forbidden, client.get("$origin/launch?ticket=$wrongTicket").status)
+        assertEquals(HttpStatusCode.Forbidden, client.get("$launchEndpoint?ticket=$wrongTicket").status)
         assertEquals(HttpStatusCode.Forbidden, client.get("${server.launchUrl}&ticket=$ticket").status)
+
+        val oldLaunch = client.get("$origin/launch?ticket=$ticket")
+        assertEquals(HttpStatusCode.Unauthorized, oldLaunch.status)
+        assertNull(oldLaunch.headers[HttpHeaders.SetCookie])
 
         val exchanges = List(4) { async { client.get(server.launchUrl) } }.awaitAll()
         val cookie = assertLaunchResponse(exchanges.single { it.status == HttpStatusCode.SeeOther })

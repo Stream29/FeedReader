@@ -94,7 +94,7 @@ class LinuxChromeAppTest {
     fun missingExecutableReportsInstallOrSystemWithoutLeakingUrlOrProfile() = runBlocking {
         withFixture { root, executable ->
             val before = chromeProfiles()
-            val url = "http://127.0.0.1/launch?ticket=secret"
+            val url = "http://127.0.0.1/myfeed-reader-launch?ticket=secret"
             // A missing executable and a missing interpreter exercise both discovery and execve errors.
             writeExecutable(executable, "#!$root/missing-interpreter")
             for (program in listOf(Path(root, "missing"), executable)) {

@@ -11,6 +11,7 @@ for command in node sway swaymsg grim jq ffmpeg setsid timeout google-chrome ps 
 done
 
 scripts=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+desktop_entry=$scripts/../packaging/linux/io.github.stream29.FeedReader.desktop
 work=$(mktemp -d /tmp/feed-sway-XXXXXX)
 runtime=$work/runtime
 feed_pid=
@@ -232,9 +233,13 @@ poll 25 reader_painted "$work/chrome-data" || { echo 'Chrome reader did not comp
 window=$(mapped_window "$chrome_pid")
 # Chrome 158 on Wayland derives the --app identity from the URL and profile,
 # even when the browser was launched with --class=io.github.stream29.FeedReader.
-jq -e '.app_id == "chrome-127.0.0.1__launch-Default"' <<< "$window" > /dev/null \
+expected_id=chrome-127.0.0.1__myfeed-reader-launch-Default
+desktop_id=$(sed -n 's/^StartupWMClass=//p' "$desktop_entry")
+[[ $desktop_id == "$expected_id" ]] \
+    || { printf 'Unexpected packaged StartupWMClass: %s\n' "$desktop_id" >&2; exit 1; }
+jq -e --arg id "$expected_id" '.app_id == $id' <<< "$window" > /dev/null \
     || { printf 'Unexpected Chrome Wayland window identity: %s\n' "$window" >&2; exit 1; }
-printf 'PASS Chrome mapped a visible Wayland xdg_shell window: %s (0700 profile)\n' "$window"
+printf 'PASS Chrome mapped a visible Wayland xdg_shell window matching StartupWMClass: %s (0700 profile)\n' "$window"
 echo 'PASS Chrome rendered the first article and persisted reader progress through kRPC'
 assert_screenshot Chrome
 

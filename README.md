@@ -49,7 +49,9 @@ bash scripts/install-desktop-linux.sh
 
 安装后，在应用列表中搜索 **MyFeed Reader**（简体中文：**MyFeed 阅读器**）。脚本会把 `~/.local/bin/feed` 链接到 Release 产物，将桌面入口安装到 `~/.local/share/applications/`。五种尺寸（48、64、128、256、512 px）的透明 PNG 从 `packaging/linux/hicolor/` 安装到 `~/.local/share/icons/hicolor/<尺寸>x<尺寸>/apps/io.github.stream29.FeedReader.png`，旧的 `scalable/apps/io.github.stream29.FeedReader.svg` 会被移除。脚本可重复运行；如移动仓库，请在新位置重新构建和安装。
 
-在 GNOME Wayland 下，桌面入口用 `StartupWMClass=chrome-127.0.0.1__launch-Default` 匹配 `feed app` 默认启动的 Chrome 应用窗口。`feed app --engine=system` 的 WebKitGTK 窗口则通过 `app_id=io.github.stream29.FeedReader` 直接匹配同名 `.desktop` 文件。两种匹配方式指向同一个桌面入口和 Dock 图标；网页和 Chrome 应用窗口也可使用内嵌的同款 64×64 和 192×192 PNG favicon。
+在 GNOME Wayland 下，Chrome 用最初打开的 loopback URL 生成窗口标识，不包含随机端口。MyFeed 使用专属入口 `/myfeed-reader-launch` 交换一次性票据并跳转到首页，桌面入口用 `StartupWMClass=chrome-127.0.0.1__myfeed-reader-launch-Default` 匹配窗口，不会认领其他应用的 `/launch` 窗口。从旧版升级时，重建 Release 后请重新运行安装脚本，同步更新桌面入口。
+
+`feed app --engine=system` 的 WebKitGTK 窗口仍通过 `app_id=io.github.stream29.FeedReader` 直接匹配同名 `.desktop` 文件。两种匹配方式指向同一个桌面入口和 Dock 图标；网页和 Chrome 应用窗口也可使用内嵌的同款 64×64 和 192×192 PNG favicon。
 
 ## 日常使用
 
@@ -103,6 +105,6 @@ bash scripts/smoke-app-sway.sh
 | CLI 与内嵌许可 | `--help` 显示 Linux 默认使用 Chrome、其他平台默认使用系统 WebView；`--licenses` 输出五组内嵌许可声明。 |
 | Gradle `linuxX64Test` | **92/92 通过**：`framework` 13、`app:shared` 15、`app:frontend` 22、`app:desktop` 42。覆盖引擎选择、Chrome 参数、临时 profile 权限、整组进程回收和 URL 参数隔离；只读扫描 388 篇隔离测试语料（350 未读、38 已归档，由 Git 快照和合成文章组成）。 |
 | Headless Chrome 158.0.8127.88 | 通过。两种 favicon 在有效会话中均返回 `200`、`Content-Type: image/png`，且解码尺寸与声明一致。点击「专注」使 iframe 宽度 **798 → 1368 → 798 px**；点击完成侧栏独立收起/恢复、搜索、翻篇及同 inode 归档/取消归档。主页面和 iframe 均不拦截原有全局按键；排序和 Mermaid 放大弹窗仍能用 `Escape` 关闭。未捕获异常和 CSP 违规均为 0，`SIGINT` 后退出 0 并释放端口。 |
-| Headless Sway 1.11 / 默认 Chrome 158.0.8127.88 | 通过。Wayland `xdg_shell` 窗口报告 `app_id=chrome-127.0.0.1__launch-Default`；首篇正文渲染并通过 kRPC 保存进度，`grim` 捕获 1440×900 非黑截图。`SIGINT` 后关窗并退出 0，子进程树和 `0700` 临时 profile 均已清理。 |
+| Headless Sway 1.11 / 默认 Chrome 158.0.8127.88 | 通过（窗口标识修复前）。首篇正文渲染并通过 kRPC 保存进度，`grim` 捕获 1440×900 非黑截图。`SIGINT` 后关窗并退出 0，子进程树和 `0700` 临时 profile 均已清理。 |
 | 同一 Headless Sway 会话 / `--engine=system`、WebKitGTK 2.52.6 | 通过。Wayland `xdg_shell` 窗口报告 `app_id=io.github.stream29.FeedReader`、标题为 `MyFeed Reader`；首篇渲染并保存进度，`grim` 捕获 1440×900 非黑截图。`SIGINT` 后关窗并退出 0，隔离会话及临时文件已清理。 |
 | Linux 用户级桌面安装 | 重装通过，桌面入口和五种 PNG 图标均为 `0644`，旧 SVG 已删除。已安装入口的 `desktop-file-validate` 退出 0，应用数据库已刷新。用户主题目录没有 `index.theme`，跳过 GTK 图标缓存刷新；在带 `index.theme` 的临时 HOME 中验证了缓存生成。 |
